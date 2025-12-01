@@ -1,0 +1,99 @@
+{
+  "name": "codex-tbta-checker",
+  "displayName": "codex-tbta-checker",
+  "description": "Use TBTA's Tabitha Bible checker to validate your Bible translation",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "codex-tbta-checker.helloWorld",
+        "title": "Hello World",
+        "category": "TBTA Checker"
+      },
+      {
+        "command": "codex-tbta-checker.refresh",
+        "title": "Refresh TBTA Checker",
+        "category": "TBTA Checker",
+        "icon": "$(refresh)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "codex-tbta-checker.refresh",
+          "when": "view == codex-tbta-checker.tbtaCheckerView",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "codex-tbta-checker.helloWorld",
+          "title": "TBTA Checker: Hello World"
+        },
+        {
+          "command": "codex-tbta-checker.refresh",
+          "title": "TBTA Checker: Refresh"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "codex-tbta",
+          "title": "TBTA Checker",
+          "icon": "$(checklist)"
+        }
+      ]
+    },
+    "views": {
+      "codex-tbta": [
+        {
+          "type": "webview",
+          "id": "codex-tbta-checker.tbtaCheckerView",
+          "name": "Checker",
+          "icon": "$(checklist)",
+          "contextualTitle": "TBTA Checker",
+          "when": "true"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "pnpm run package",
+    "compile": "webpack",
+    "watch": "webpack --watch",
+    "package": "webpack --mode production --devtool hidden-source-map",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "pnpm run compile-tests && pnpm run compile && pnpm run lint",
+    "lint": "eslint src",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.106.1",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "22.x",
+    "typescript-eslint": "^8.46.3",
+    "eslint": "^9.39.1",
+    "typescript": "^5.9.3",
+    "ts-loader": "^9.5.4",
+    "webpack": "^5.102.1",
+    "webpack-cli": "^6.0.1",
+    "@vscode/test-cli": "^0.0.12",
+    "@vscode/test-electron": "^2.5.2"
+  },
+  "extensionDependencies": [
+    "project-accelerate.codex-editor-extension",
+    "project-accelerate.shared-state-store"
+  ]
+}
