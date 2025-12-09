@@ -1,71 +1,94 @@
-# codex-tbta-checker README
+# Codex TBTA Checker
 
-This is the README for your extension "codex-tbta-checker". After writing up a brief description, we recommend including the following sections.
+A VS Code extension that integrates the [TBTA (The Bible Translator's Assistant)](https://tabitha.bible/) checker into the Codex translation environment. This extension allows translators to validate their work against TBTA's rules directly within VS Code.
 
 ## Features
 
-Describe specific features of your extension including screenshots of your extension in action. Image paths are relative to this README file.
+- **Real-time Validation**: Checks translation drafts against TBTA rules as you work.
+- **Integrated Webview**: Displays validation results, errors, and suggestions in a dedicated side panel.
+- **Context Awareness**: Automatically detects the current verse reference and cell ID from the Codex environment.
+- **Codex Integration**: Fetches source and target text directly from the Codex project.
+- **Interactive Highlighting**: Highlights errors and suggestions within the text for easy identification.
 
-For example if there is an image subfolder under your extension project workspace:
+## Architecture & How It Works
 
-\!\[feature X\]\(images/feature-x.png\)
+The extension operates as a Webview Provider (`TBTACheckerProvider`) that interacts with several components:
 
-> Tip: Many popular extensions utilize animations. This is an excellent way to show off your extension! We recommend short, focused animations that are easy to follow.
+1.  **State Store Integration**:
+    - Listens to `project-accelerate.shared-state-store` for changes in:
+        - `verseRef`: The current verse reference being edited.
+        - `cellId`: The unique ID of the current translation cell.
+    - This ensures the checker always shows results for the active segment.
+
+2.  **Codex Editor Integration**:
+    - Uses `project-accelerate.codex-editor-extension` to fetch the actual text content (source and target) for the current `cellId`.
+    - Command used: `codex-editor-extension.getTranslationPairFromProject`.
+
+3.  **TBTA API**:
+    - Sends the target text to `https://editor.tabitha.bible/check` for validation.
+    - Receives a list of tokens with associated messages (errors, suggestions).
+
+4.  **Webview UI**:
+    - Renders the source text and an editable target text area.
+    - Highlights problematic tokens based on the API response.
+    - Displays a list of errors and suggestions below the text.
+    - Supports basic editing and copying of the corrected text.
 
 ## Requirements
 
-If you have any requirements or dependencies, add a section describing those and how to install and configure them.
+This extension depends on the following extensions to function correctly:
+
+- **Codex Editor Extension** (`project-accelerate.codex-editor-extension`): Required to fetch translation data.
+- **Shared State Store** (`project-accelerate.shared-state-store`): Required to track the user's current position (verse/cell).
 
 ## Extension Settings
 
-Include if your extension adds any VS Code settings through the `contributes.configuration` extension point.
+Currently, this extension does not contribute any specific settings.
 
-For example:
+## Development Setup
 
-This extension contributes the following settings:
+### Prerequisites
+- Node.js
+- pnpm (recommended) or npm
 
-* `myExtension.enable`: Enable/disable this extension.
-* `myExtension.thing`: Set to `blah` to do something.
+### Installation
+1.  Clone the repository.
+2.  Run `pnpm install` to install dependencies.
+
+### Running in VS Code
+1.  Open the project in VS Code.
+2.  Press `F5` to launch the **Extension Development Host**.
+
+### Running in Codex Application
+To debug this extension within the custom Codex application:
+1.  Ensure the Codex application is installed (e.g., `/Applications/Codex.app`).
+2.  Select the **"Run Extension in Codex"** launch configuration in the Run and Debug view.
+3.  Press `F5`.
+
+### Packaging
+
+To package the extension into a `.vsix` file for distribution:
+
+1.  Ensure dependencies are installed:
+    ```bash
+    pnpm install
+    ```
+2.  Compile the extension:
+    ```bash
+    pnpm run compile
+    ```
+3.  Package the extension:
+    ```bash
+    npx vsce package
+    ```
+    This will create a `.vsix` file in the project root (e.g., `codex-tbta-checker-0.0.1.vsix`).
 
 ## Known Issues
-
-Calling out known issues can help limit users opening duplicate issues against your extension.
+- The extension relies on specific API versions of the dependent extensions. Ensure you have compatible versions installed.
 
 ## Release Notes
 
-Users appreciate release notes as you update your extension.
-
-### 1.0.0
-
-Initial release of ...
-
-### 1.0.1
-
-Fixed issue #.
-
-### 1.1.0
-
-Added features X, Y, and Z.
-
----
-
-## Following extension guidelines
-
-Ensure that you've read through the extensions guidelines and follow the best practices for creating your extension.
-
-* [Extension Guidelines](https://code.visualstudio.com/api/references/extension-guidelines)
-
-## Working with Markdown
-
-You can author your README using Visual Studio Code. Here are some useful editor keyboard shortcuts:
-
-* Split the editor (`Cmd+\` on macOS or `Ctrl+\` on Windows and Linux).
-* Toggle preview (`Shift+Cmd+V` on macOS or `Shift+Ctrl+V` on Windows and Linux).
-* Press `Ctrl+Space` (Windows, Linux, macOS) to see a list of Markdown snippets.
-
-## For more information
-
-* [Visual Studio Code's Markdown Support](http://code.visualstudio.com/docs/languages/markdown)
-* [Markdown Syntax Reference](https://help.github.com/articles/markdown-basics/)
-
-**Enjoy!**
+### 0.0.1
+- Initial release.
+- Basic integration with TBTA API.
+- Support for Codex State Store and Editor.
